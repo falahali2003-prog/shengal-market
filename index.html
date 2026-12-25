@@ -80,4 +80,29 @@ localStorage.setItem("shengalShops",JSON.stringify(shops));
 document.getElementById("shopMessage").textContent="داواکاری تۆمارکردن بە سەرکەوتوویی پاشەکەوت کرا.";
 this.reset();
 });
+</script> <section style="margin:25px 0;padding:18px;border:1px solid #b99545;border-radius:14px;background:#141414;color:#fff">
+<h2>🏪 فرۆشگا و ڕێستۆرانەکان</h2>
+<div id="shopList"></div>
+</section>
+
+<script>
+function showShops(){
+ const shops=JSON.parse(localStorage.getItem("shengalShops")||"[]");
+ const list=document.getElementById("shopList");
+
+ if(!shops.length){
+  list.innerHTML="<p>هێشتا هیچ فرۆشگایەک تۆمار نەکراوە.</p>";
+  return;
+ }
+
+ list.innerHTML=shops.map(s=>`
+ <div style="padding:13px;margin:10px 0;border:1px solid #6d592e;border-radius:10px">
+ <b>${s.name}</b>
+ <p>${s.type}</p>
+ <p>📍 ${s.address}</p>
+ <p>📞 ${s.phone}</p>
+ </div>
+ `).join("");
+}
+showShops();
 </script>

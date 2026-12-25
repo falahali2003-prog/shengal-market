@@ -43,4 +43,41 @@ en:{dir:"ltr",tag:"Shengal Digital Marketplace",notice:"This is an early demo. S
 document.getElementById("lang").addEventListener("change",e=>{const l=e.target.value,d=dict[l];document.documentElement.lang=l;document.documentElement.dir=d.dir;document.getElementById("tagline").textContent=d.tag;document.getElementById("notice").textContent=d.notice;document.getElementById("catTitle").textContent=d.cat;document.getElementById("search").placeholder=d.search;document.querySelectorAll("[data-ku]").forEach(x=>x.textContent=x.dataset[l]);});
 document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".item").forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?"":"none")});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
-</script></body></html>
+</script></body></html> <section style="margin:25px 0;padding:18px;border:1px solid #b99545;border-radius:14px;background:#141414;color:#fff">
+<h2>➕ زیادکردنی فرۆشگا و ڕێستۆران</h2>
+<p>فرۆشگاکەت یان ڕێستۆرانەکەت تۆمار بکە</p>
+
+<form id="shopForm">
+<input id="shopName" required placeholder="ناوی فرۆشگا یان ڕێستۆران" style="width:100%;padding:13px;margin:8px 0">
+<select id="shopType" required style="width:100%;padding:13px;margin:8px 0">
+<option value="">جۆری شوێن هەڵبژێرە</option>
+<option>مارکێت</option>
+<option>ڕێستۆران</option>
+<option>جلوبەرگ</option>
+<option>فرۆشگای تر</option>
+</select>
+<input id="shopAddress" required placeholder="ناونیشان / گەڕەک" style="width:100%;padding:13px;margin:8px 0">
+<input id="shopPhone" required placeholder="ژمارەی مۆبایل" style="width:100%;padding:13px;margin:8px 0">
+<button type="submit" style="width:100%;padding:14px;background:#d8b45c;color:#111;border:0;border-radius:9px;font-weight:bold">
+تۆمارکردنی فرۆشگا
+</button>
+</form>
+<div id="shopMessage" style="margin-top:12px;color:#d8b45c"></div>
+</section>
+
+<script>
+document.getElementById("shopForm").addEventListener("submit",function(e){
+e.preventDefault();
+const shop={
+name:document.getElementById("shopName").value,
+type:document.getElementById("shopType").value,
+address:document.getElementById("shopAddress").value,
+phone:document.getElementById("shopPhone").value
+};
+let shops=JSON.parse(localStorage.getItem("shengalShops")||"[]");
+shops.push(shop);
+localStorage.setItem("shengalShops",JSON.stringify(shops));
+document.getElementById("shopMessage").textContent="داواکاری تۆمارکردن بە سەرکەوتوویی پاشەکەوت کرا.";
+this.reset();
+});
+</script>

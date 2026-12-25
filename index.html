@@ -196,3 +196,48 @@ document.getElementById("productForm").addEventListener("submit",function(e){
 showProducts();
 </script>
 
+
+<section style="margin:25px 0;padding:18px;border:1px solid #b99545;border-radius:14px;background:#141414;color:#fff">
+<h2>🛍️ زیادکردنی بەرهەم</h2>
+
+<form id="productForm">
+<input id="productName" required placeholder="ناوی بەرهەم" style="width:100%;padding:13px;margin:8px 0">
+<input id="productPrice" type="number" min="1" required placeholder="نرخ بە دیناری عێراقی" style="width:100%;padding:13px;margin:8px 0">
+<input id="productShop" required placeholder="ناوی فرۆشگا" style="width:100%;padding:13px;margin:8px 0">
+<input id="productImage" type="url" placeholder="لینکی وێنەی بەرهەم (ئارەزوومەندانە)" style="width:100%;padding:13px;margin:8px 0">
+<button type="submit" style="width:100%;padding:14px;background:#d8b45c;color:#111;border:0;border-radius:9px;font-weight:bold">
+زیادکردنی بەرهەم
+</button>
+</form>
+
+<div id="productMessage" style="color:#d8b45c;margin-top:12px"></div>
+<div id="productList"></div>
+</section>
+
+<script>
+function showProducts(){
+ const products=JSON.parse(localStorage.getItem("shengalProducts")||"[]");
+ document.getElementById("productList").innerHTML=products.map(p=>`
+ <div style="padding:13px;margin:10px 0;border:1px solid #6d592e;border-radius:10px">
+ ${p.image ? `<img src="${p.image}" style="width:100%;max-height:180px;object-fit:contain">` : ""}
+ <b>${p.name}</b>
+ <p>${Number(p.price).toLocaleString("en-US")} د.ع</p>
+ <p>🏪 ${p.shop}</p>
+ </div>`).join("");
+}
+document.getElementById("productForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const products=JSON.parse(localStorage.getItem("shengalProducts")||"[]");
+ products.push({
+ name:document.getElementById("productName").value,
+ price:document.getElementById("productPrice").value,
+ shop:document.getElementById("productShop").value,
+ image:document.getElementById("productImage").value
+ });
+ localStorage.setItem("shengalProducts",JSON.stringify(products));
+ this.reset();
+ document.getElementById("productMessage").textContent="بەرهەمەکە زیاد کرا.";
+ showProducts();
+});
+showProducts();
+</script>

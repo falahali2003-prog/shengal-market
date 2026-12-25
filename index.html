@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SHENGAL MARKET</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b0b0b;color:#f5f0e5;font-family:Arial,sans-serif}
+header{padding:28px 18px;background:linear-gradient(135deg,#17130b,#080808);border-bottom:1px solid #b99545;text-align:center}
+.logo{font-size:29px;font-weight:800;letter-spacing:2px;color:#d8b45c}header p{color:#c9c0ae}
+main{max-width:760px;margin:auto;padding:20px}.notice{border:1px solid #80672f;border-radius:12px;padding:14px;color:#e5d6ad;background:#17140d;line-height:1.7}
+h2{color:#d8b45c}.search,select{width:100%;padding:14px;border-radius:10px;border:1px solid #6d592e;background:#171717;color:#fff;font-size:16px;margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item{border:1px solid #493c22;border-radius:12px;padding:18px 10px;text-align:center;background:#141414}.item span{display:block;font-size:26px;margin-bottom:8px}.item b{font-size:15px}
+footer{text-align:center;color:#8e8778;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="logo">SHENGAL MARKET</div><p id="tagline">بازاڕی دیجیتاڵی شەنگال</p>
+<select id="lang" aria-label="Language"><option value="ku">کوردی سۆرانی</option><option value="ar">العربية</option><option value="en">English</option></select></header>
+<main>
+<div class="notice" id="notice">ئەمە وەشانی سەرەتایی و تاقیکارییە. فرۆشگا، داواکاری، نەخشە و پارەدانی کارتی بانکی هێشتا پێوە نەبەستراون.</div>
+<h2 id="catTitle">بەشەکان</h2><input class="search" id="search" placeholder="گەڕان بۆ بەرهەم یان بەش...">
+<div class="grid" id="categories">
+<div class="item"><span>🛒</span><b data-ku="مارکێت و خۆراک" data-ar="الماركت والمواد الغذائية" data-en="Groceries">مارکێت و خۆراک</b></div>
+<div class="item"><span>🍽️</span><b data-ku="چێشتخانە" data-ar="مطاعم" data-en="Restaurants">چێشتخانە</b></div>
+<div class="item"><span>👔</span><b data-ku="جلوبەرگی پیاوان" data-ar="ملابس رجالية" data-en="Men's clothing">جلوبەرگی پیاوان</b></div>
+<div class="item"><span>👗</span><b data-ku="جلوبەرگی ژنان" data-ar="ملابس نسائية" data-en="Women's clothing">جلوبەرگی ژنان</b></div>
+<div class="item"><span>🧸</span><b data-ku="منداڵان" data-ar="ملابس أطفال" data-en="Children">منداڵان</b></div>
+<div class="item"><span>📱</span><b data-ku="ئەلیکترۆنیات" data-ar="إلكترونيات" data-en="Electronics">ئەلیکترۆنیات</b></div>
+<div class="item"><span>🌹</span><b data-ku="بۆن و جوانکاری" data-ar="عطور وتجميل" data-en="Perfumes & beauty">بۆن و جوانکاری</b></div>
+<div class="item"><span>🏠</span><b data-ku="کەلوپەلی ماڵ" data-ar="مستلزمات المنزل" data-en="Home goods">کەلوپەلی ماڵ</b></div>
+<div class="item"><span>🧱</span><b data-ku="کەرەستەی بیناسازی" data-ar="مواد البناء" data-en="Building materials">کەرەستەی بیناسازی</b></div>
+<div class="item"><span>📦</span><b data-ku="کڕینی کۆ" data-ar="بيع بالجملة" data-en="Wholesale">کڕینی کۆ</b></div>
+</div></main><footer>SHENGAL MARKET · Prototype 0.1</footer>
+<script>
+const dict={
+ku:{dir:"rtl",tag:"بازاڕی دیجیتاڵی شەنگال",notice:"ئەمە وەشانی سەرەتایی و تاقیکارییە. فرۆشگا، داواکاری، نەخشە و پارەدانی کارتی بانکی هێشتا پێوە نەبەستراون.",cat:"بەشەکان",search:"گەڕان بۆ بەرهەم یان بەش..."},
+ar:{dir:"rtl",tag:"السوق الرقمي لشنكال",notice:"هذه نسخة أولية تجريبية. المتاجر والطلبات والخرائط والدفع بالبطاقة المصرفية لم تُربط بعد.",cat:"الأقسام",search:"ابحث عن منتج أو قسم..."},
+en:{dir:"ltr",tag:"Shengal Digital Marketplace",notice:"This is an early demo. Shops, orders, maps, and bank-card payments are not connected yet.",cat:"Categories",search:"Search products or categories..."}
+};
+document.getElementById("lang").addEventListener("change",e=>{const l=e.target.value,d=dict[l];document.documentElement.lang=l;document.documentElement.dir=d.dir;document.getElementById("tagline").textContent=d.tag;document.getElementById("notice").textContent=d.notice;document.getElementById("catTitle").textContent=d.cat;document.getElementById("search").placeholder=d.search;document.querySelectorAll("[data-ku]").forEach(x=>x.textContent=x.dataset[l]);});
+document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".item").forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?"":"none")});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+</script></body></html>

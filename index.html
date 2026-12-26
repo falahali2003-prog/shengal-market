@@ -29,7 +29,36 @@ this.reset();
 }
 </script> 
 
+<section id="shengal-products" style="margin:25px 0;padding:18px;border:1px solid #b99545;border-radius:14px;background:#141414;color:#fff">
+<h2>🛍️ بەرهەمەکانی SHENGAL MARKET</h2>
+<div id="shengalProductList"></div>
+</section>
 
+<script>
+(function(){
+const list=document.getElementById("shengalProductList");
+if(!list)return;
+
+function showShengalProducts(){
+const products=JSON.parse(localStorage.getItem("shengalProducts")||"[]");
+
+if(products.length===0){
+list.innerHTML="<p>هێشتا هیچ بەرهەمێک زیاد نەکراوە.</p>";
+return;
+}
+
+list.innerHTML=products.map(p=>`
+<div style="padding:14px;margin:12px 0;border:1px solid #6d592e;border-radius:10px">
+${p.image?`<img src="${p.image}" alt="" style="width:100%;max-height:180px;object-fit:contain">`:""}
+<h3>${p.name}</h3>
+<p>💰 ${Number(p.price).toLocaleString("en-US")} د.ع</p>
+<p>🏪 ${p.shop}</p>
+</div>
+`).join("");
+}
+showShengalProducts();
+})();
+</script>
 
 
 

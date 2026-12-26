@@ -1,1 +1,332 @@
 
+<!doctype html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SHENGAL MARKET</title>
+
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b0b0b;color:#f5f0e5;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:25px 18px;
+ background:linear-gradient(135deg,#17130b,#080808);
+ border-bottom:1px solid #b99545;text-align:center
+}
+.logo{font-size:29px;font-weight:800;letter-spacing:2px;color:#d8b45c}
+header p{color:#c9c0ae}
+main{max-width:760px;margin:auto;padding:18px}
+h2{color:#d8b45c;font-size:21px}
+.notice,.panel{
+ border:1px solid #80672f;border-radius:12px;
+ padding:15px;background:#17140d;margin:20px 0;
+ line-height:1.7
+}
+.panel{background:#141414;border-color:#493c22}
+input,select{
+ width:100%;padding:13px;margin:8px 0 12px;
+ border-radius:9px;border:1px solid #6d592e;
+ background:#171717;color:white;font-size:16px
+}
+button{
+ width:100%;padding:14px;background:#d8b45c;
+ color:#111;border:0;border-radius:9px;
+ font-size:16px;font-weight:bold;cursor:pointer
+}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px
+}
+.item{
+ border:1px solid #493c22;border-radius:12px;
+ padding:18px 10px;text-align:center;background:#141414
+}
+.item span{display:block;font-size:26px;margin-bottom:8px}
+.item b{font-size:15px}
+.entry{
+ padding:13px;margin:12px 0;
+ border:1px solid #6d592e;border-radius:10px;
+ background:#101010;overflow-wrap:anywhere
+}
+.entry img{
+ width:100%;max-height:190px;object-fit:contain;
+ border-radius:8px
+}
+.message{color:#d8b45c;margin-top:10px}
+footer{text-align:center;color:#8e8778;padding:25px;font-size:12px}
+hr{border:0;border-top:1px solid #493c22;margin:22px 0}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="logo">SHENGAL MARKET</div>
+ <p id="tagline">بازاڕی دیجیتاڵی شەنگال</p>
+ <select id="lang" aria-label="Language">
+  <option value="ku">کوردی سۆرانی</option>
+  <option value="ar">العربية</option>
+  <option value="en">English</option>
+ </select>
+</header>
+
+<main>
+
+<div class="notice" id="notice">
+بەخێربێیت بۆ SHENGAL MARKET
+</div>
+
+<h2 id="catTitle">بەشەکان</h2>
+<input id="search" placeholder="گەڕان بۆ بەرهەم یان بەش...">
+
+<div class="grid" id="categories">
+ <div class="item"><span>🛒</span><b data-ku="مارکێت و خۆراک" data-ar="الماركت والمواد الغذائية" data-en="Groceries">مارکێت و خۆراک</b></div>
+ <div class="item"><span>🍽️</span><b data-ku="چێشتخانە" data-ar="مطاعم" data-en="Restaurants">چێشتخانە</b></div>
+ <div class="item"><span>👔</span><b data-ku="جلوبەرگی پیاوان" data-ar="ملابس رجالية" data-en="Men's clothing">جلوبەرگی پیاوان</b></div>
+ <div class="item"><span>👗</span><b data-ku="جلوبەرگی ژنان" data-ar="ملابس نسائية" data-en="Women's clothing">جلوبەرگی ژنان</b></div>
+ <div class="item"><span>🧸</span><b data-ku="منداڵان" data-ar="ملابس أطفال" data-en="Children">منداڵان</b></div>
+ <div class="item"><span>📱</span><b data-ku="ئەلیکترۆنیات" data-ar="إلكترونيات" data-en="Electronics">ئەلیکترۆنیات</b></div>
+ <div class="item"><span>🌹</span><b data-ku="بۆن و جوانکاری" data-ar="عطور وتجميل" data-en="Perfumes & beauty">بۆن و جوانکاری</b></div>
+ <div class="item"><span>🏠</span><b data-ku="کەلوپەلی ماڵ" data-ar="مستلزمات المنزل" data-en="Home goods">کەلوپەلی ماڵ</b></div>
+ <div class="item"><span>🧱</span><b data-ku="کەرەستەی بیناسازی" data-ar="مواد البناء" data-en="Building materials">کەرەستەی بیناسازی</b></div>
+ <div class="item"><span>📦</span><b data-ku="کڕینی کۆ" data-ar="بيع بالجملة" data-en="Wholesale">کڕینی کۆ</b></div>
+</div>
+
+<hr>
+
+<section class="panel">
+ <h2 id="shopTitle">➕ تۆمارکردنی فرۆشگا و ڕێستۆران</h2>
+ <form id="shopForm">
+  <input id="shopName" required placeholder="ناوی فرۆشگا یان ڕێستۆران">
+  <select id="shopType" required>
+   <option value="">جۆری شوێن هەڵبژێرە</option>
+   <option>مارکێت</option>
+   <option>ڕێستۆران</option>
+   <option>جلوبەرگ</option>
+   <option>فرۆشگای تر</option>
+  </select>
+  <input id="shopAddress" required placeholder="ناونیشان / گەڕەک">
+  <input id="shopPhone" required type="tel" placeholder="ژمارەی مۆبایل">
+  <button type="submit" id="shopButton">تۆمارکردنی فرۆشگا</button>
+ </form>
+ <div class="message" id="shopMessage"></div>
+</section>
+
+<section class="panel">
+ <h2 id="shopListTitle">🏪 فرۆشگا و ڕێستۆرانەکان</h2>
+ <div id="shopList"></div>
+</section>
+
+<hr>
+
+<section class="panel">
+ <h2 id="productTitle">🛍️ زیادکردنی بەرهەم</h2>
+ <form id="productForm">
+  <input id="productName" required placeholder="ناوی بەرهەم">
+  <input id="productPrice" type="number" min="1" required placeholder="نرخ بە دیناری عێراقی">
+  <input id="productShop" required placeholder="ناوی فرۆشگا">
+  <input id="productImage" type="url" placeholder="لینکی وێنەی بەرهەم (ئارەزوومەندانە)">
+  <button type="submit" id="productButton">زیادکردنی بەرهەم</button>
+ </form>
+ <div class="message" id="productMessage"></div>
+</section>
+
+<section class="panel">
+ <h2 id="productListTitle">🛍️ بەرهەمەکان</h2>
+ <div id="productList"></div>
+</section>
+
+</main>
+
+<footer>SHENGAL MARKET · Prototype 0.2</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function getData(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]")}
+ catch(e){return []}
+}
+
+function saveData(key,data){
+ localStorage.setItem(key,JSON.stringify(data));
+}
+
+function safe(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function showShops(){
+ const shops=getData("shengalShops");
+ const list=$("shopList");
+
+ if(!shops.length){
+  list.innerHTML="<p>هێشتا هیچ فرۆشگایەک تۆمار نەکراوە.</p>";
+  return;
+ }
+
+ list.innerHTML=shops.map(s=>`
+  <div class="entry">
+   <h3>${safe(s.name)}</h3>
+   <p>${safe(s.type)}</p>
+   <p>📍 ${safe(s.address)}</p>
+   <p>📞 ${safe(s.phone)}</p>
+  </div>
+ `).join("");
+}
+
+function showProducts(){
+ const products=getData("shengalProducts");
+ const list=$("productList");
+
+ if(!products.length){
+  list.innerHTML="<p>هێشتا هیچ بەرهەمێک زیاد نەکراوە.</p>";
+  return;
+ }
+
+ list.innerHTML=products.map(p=>{
+  let image="";
+  if(p.image && /^https?:\/\//i.test(p.image)){
+   image=`<img src="${safe(p.image)}" alt="">`;
+  }
+
+  return `
+   <div class="entry">
+    ${image}
+    <h3>${safe(p.name)}</h3>
+    <p>💰 ${Number(p.price).toLocaleString("en-US")} د.ع</p>
+    <p>🏪 ${safe(p.shop)}</p>
+   </div>
+  `;
+ }).join("");
+}
+
+$("shopForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const shops=getData("shengalShops");
+ shops.push({
+  name:$("shopName").value.trim(),
+  type:$("shopType").value,
+  address:$("shopAddress").value.trim(),
+  phone:$("shopPhone").value.trim()
+ });
+
+ saveData("shengalShops",shops);
+ this.reset();
+ $("shopMessage").textContent="فرۆشگاکە تۆمار کرا.";
+ showShops();
+});
+
+$("productForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const products=getData("shengalProducts");
+ products.push({
+  name:$("productName").value.trim(),
+  price:$("productPrice").value,
+  shop:$("productShop").value.trim(),
+  image:$("productImage").value.trim()
+ });
+
+ saveData("shengalProducts",products);
+ this.reset();
+ $("productMessage").textContent="بەرهەمەکە زیاد کرا.";
+ showProducts();
+});
+
+$("search").addEventListener("input",function(){
+ const q=this.value.trim().toLowerCase();
+
+ document.querySelectorAll(".item").forEach(item=>{
+  item.style.display=item.textContent.toLowerCase().includes(q)?"":"none";
+ });
+
+ document.querySelectorAll("#productList .entry").forEach(item=>{
+  item.style.display=item.textContent.toLowerCase().includes(q)?"":"none";
+ });
+
+ document.querySelectorAll("#shopList .entry").forEach(item=>{
+  item.style.display=item.textContent.toLowerCase().includes(q)?"":"none";
+ });
+});
+
+const translations={
+ ku:{
+  dir:"rtl",tag:"بازاڕی دیجیتاڵی شەنگال",
+  notice:"بەخێربێیت بۆ SHENGAL MARKET",
+  categories:"بەشەکان",search:"گەڕان بۆ بەرهەم یان بەش...",
+  shopTitle:"➕ تۆمارکردنی فرۆشگا و ڕێستۆران",
+  shopList:"🏪 فرۆشگا و ڕێستۆرانەکان",
+  productTitle:"🛍️ زیادکردنی بەرهەم",
+  productList:"🛍️ بەرهەمەکان",
+  shopButton:"تۆمارکردنی فرۆشگا",
+  productButton:"زیادکردنی بەرهەم"
+ },
+ ar:{
+  dir:"rtl",tag:"السوق الرقمي لشنكال",
+  notice:"أهلاً بك في SHENGAL MARKET",
+  categories:"الأقسام",search:"ابحث عن منتج أو قسم...",
+  shopTitle:"➕ تسجيل متجر أو مطعم",
+  shopList:"🏪 المتاجر والمطاعم",
+  productTitle:"🛍️ إضافة منتج",
+  productList:"🛍️ المنتجات",
+  shopButton:"تسجيل المتجر",
+  productButton:"إضافة المنتج"
+ },
+ en:{
+  dir:"ltr",tag:"Shengal Digital Marketplace",
+  notice:"Welcome to SHENGAL MARKET",
+  categories:"Categories",search:"Search products or categories...",
+  shopTitle:"➕ Register a shop or restaurant",
+  shopList:"🏪 Shops and restaurants",
+  productTitle:"🛍️ Add a product",
+  productList:"🛍️ Products",
+  shopButton:"Register shop",
+  productButton:"Add product"
+ }
+};
+
+$("lang").addEventListener("change",function(){
+ const lang=this.value;
+ const d=translations[lang];
+
+ document.documentElement.lang=lang;
+ document.documentElement.dir=d.dir;
+ $("tagline").textContent=d.tag;
+ $("notice").textContent=d.notice;
+ $("catTitle").textContent=d.categories;
+ $("search").placeholder=d.search;
+ $("shopTitle").textContent=d.shopTitle;
+ $("shopListTitle").textContent=d.shopList;
+ $("productTitle").textContent=d.productTitle;
+ $("productListTitle").textContent=d.productList;
+ $("shopButton").textContent=d.shopButton;
+ $("productButton").textContent=d.productButton;
+
+ document.querySelectorAll("[data-ku]").forEach(el=>{
+  el.textContent=el.dataset[lang];
+ });
+});
+
+showShops();
+showProducts();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(()=>{});
+ });
+}
+</script>
+</body>
+</html>
+

@@ -156,15 +156,6 @@ showShops();
 <div id="productList"></div>
 </section>
 
-<script>
-function showProducts(){
- const products=JSON.parse(localStorage.getItem("shengalProducts")||"[]");
- document.getElementById("productList").innerHTML=products.map(p=>`
- <div style="padding:13px;margin:10px 0;border:1px solid #6d592e;border-radius:10px">
- ${p.image ? `<img src="${p.image}" style="width:100%;max-height:180px;object-fit:contain">` : ""}
- <b>${p.name}</b>
- <p>${Number(p.price).toLocaleString("en-US")} د.ع</p>
- <p>🏪 ${p.shop}</p>
- </div>`).join("");
+
 
 

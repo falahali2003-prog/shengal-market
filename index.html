@@ -1,4 +1,5 @@
 
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -8,11 +9,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>SHENGAL MARKET</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#0b0b0b;color:#f5f0e5;font-family:Arial,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-bottom:100px}
+body{margin:0;padding-bottom:85px;background:#0b0b0b;color:#f5f0e5;font-family:Arial,sans-serif}
 header{padding:24px 16px;background:linear-gradient(135deg,#17130b,#080808);border-bottom:1px solid #b99545;text-align:center}
 .logo{font-size:29px;font-weight:800;letter-spacing:2px;color:#d8b45c}
 header p{color:#c9c0ae}
@@ -41,10 +42,34 @@ hr{border:0;border-top:1px solid #493c22;margin:22px 0}
 footer{text-align:center;color:#8e8778;padding:25px;font-size:12px}
 .hidden{display:none!important}
 a{color:#e5c16c}
+
+/* Bottom navigation */
+.bottom-nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:9999;
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ background:#fff;border-top:1px solid #ddd;
+ padding:7px 3px calc(7px + env(safe-area-inset-bottom));
+ direction:rtl;box-shadow:0 -3px 12px #0003
+}
+.bottom-nav button{
+ position:relative;background:transparent;color:#666;border:0;
+ margin:0;padding:5px 1px;font-size:12px;font-weight:600;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px
+}
+.bottom-nav button.active{color:#000}
+.bottom-nav .nav-icon{font-size:29px;line-height:1.2}
+.cart-badge{
+ position:absolute;top:-2px;right:8%;
+ background:#ff4b1b;color:#fff;border-radius:20px;
+ min-width:22px;padding:2px 6px;font-size:13px
+}
+@media(min-width:700px){
+ .bottom-nav{max-width:760px;left:50%;right:auto;transform:translateX(-50%);border-radius:14px 14px 0 0}
+}
 </style>
 </head>
-
 <body>
+
 <header>
  <div class="logo">SHENGAL MARKET</div>
  <p data-i18n="tagline">السوق الرقمي لشنكال</p>
@@ -58,10 +83,10 @@ a{color:#e5c16c}
 <main>
 <div class="notice" data-i18n="welcome">مرحباً بكم في SHENGAL MARKET</div>
 
-<h2 data-i18n="categoriesTitle">الأقسام</h2>
+<h2 id="categories" data-i18n="categoriesTitle">الأقسام</h2>
 <input id="search" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث عن منتج أو متجر...">
 
-<div class="grid" id="categories">
+<div class="grid">
  <div class="item active" data-cat="all" onclick="filterCategory('all')"><span>🛒</span><b data-i18n="all">الكل</b></div>
  <div class="item" data-cat="market" onclick="filterCategory('market')"><span>🛒</span><b data-i18n="market">المتاجر والمواد الغذائية</b></div>
  <div class="item" data-cat="restaurant" onclick="filterCategory('restaurant')"><span>🍽️</span><b data-i18n="restaurant">المطاعم</b></div>
@@ -80,7 +105,7 @@ a{color:#e5c16c}
 
 <hr>
 
-<section class="panel">
+<section class="panel" id="storeSection">
  <h2 data-i18n="registerShopTitle">➕ تسجيل متجر أو مطعم</h2>
  <form id="shopForm">
   <input id="shopName" required data-i18n-placeholder="shopName" placeholder="اسم المتجر أو المطعم">
@@ -107,7 +132,7 @@ a{color:#e5c16c}
  <div id="shopMessage" class="message"></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="shopsSection">
  <h2 data-i18n="shopsTitle">🏪 المتاجر والمطاعم</h2>
  <div id="shopList"></div>
 </section>
@@ -140,43 +165,38 @@ a{color:#e5c16c}
  <div id="productMessage" class="message"></div>
 </section>
 
-<section class="panel">
- <h2 data-i18n="productsTitle">🛍️ المنتجات</h2>
+<section class="panel" id="productsSection">
+ <h2 data-i18n="productsTitle">🛍️ المنتجات والترندات</h2>
  <div id="productList"></div>
 </section>
 
 <hr>
 
-<section class="panel">
+<section class="panel" id="cartSection">
  <h2 data-i18n="cartTitle">🛒 سلة التسوق</h2>
  <div id="cartList"></div>
  <p class="total" id="cartTotal"></p>
  <button class="secondary" onclick="clearCart()" data-i18n="clearCart">إفراغ السلة</button>
 </section>
 
-<section class="panel">
+<section class="panel" id="profileSection">
  <h2 data-i18n="checkoutTitle">📍 بيانات العميل وموقع التوصيل</h2>
  <form id="orderForm">
   <label data-i18n="customerName">اسم العميل</label>
   <input id="customerName" required data-i18n-placeholder="fullName" placeholder="الاسم الكامل للعميل">
-
   <label data-i18n="phone">رقم الهاتف</label>
   <input id="customerPhone" required type="tel" data-i18n-placeholder="phone" placeholder="رقم الهاتف">
-
   <label data-i18n="fullAddress">عنوان المنزل بالتفصيل</label>
   <textarea id="customerAddress" required data-i18n-placeholder="addressHint" placeholder="المدينة، الحي، الشارع، رقم المنزل وأقرب علامة مميزة"></textarea>
-
   <label data-i18n="deliveryMap">موقع التوصيل على الخريطة</label>
   <div id="map"></div>
   <button type="button" class="secondary" onclick="getMyLocation()" data-i18n="myLocation">📍 تحديد موقعي الحالي</button>
   <p class="small" id="locationText" data-i18n="mapHint">اختر موقعاً على الخريطة.</p>
-
   <label data-i18n="paymentMethod">طريقة الدفع</label>
   <select id="paymentMethod" required>
    <option value="cash" data-i18n="cash">الدفع عند استلام البضاعة</option>
    <option value="card" data-i18n="card">Visa / Mastercard</option>
   </select>
-
   <div class="notice">
    <b data-i18n="commissionTitle">عمولة SHENGAL MARKET</b>
    <p data-i18n="commissionText">العمولة المخططة: 5%</p>
@@ -194,7 +214,7 @@ a{color:#e5c16c}
 
 <section class="panel">
  <h2 data-i18n="sellerDashboard">🏪 لوحة التاجر التجريبية</h2>
- <p class="small" data-i18n="localNotice">تعرض هذه اللوحة الطلبات المحفوظة على هذا الجهاز فقط. لعرض الطلبات على أجهزة أخرى، نحتاج إلى قاعدة بيانات مشتركة.</p>
+ <p class="small" data-i18n="localNotice">تعرض هذه اللوحة الطلبات المحفوظة على هذا الجهاز فقط.</p>
  <input id="sellerFilter" data-i18n-placeholder="sellerSearch" placeholder="ابحث باسم المتجر">
  <button onclick="showSellerOrders()" data-i18n="refreshOrders">تحديث الطلبات</button>
  <div id="sellerOrders"></div>
@@ -207,7 +227,31 @@ a{color:#e5c16c}
 </section>
 </main>
 
-<footer>SHENGAL MARKET · Prototype 0.5</footer>
+<footer>SHENGAL MARKET · Prototype 0.6</footer>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+ <button id="nav-profile" onclick="goNav('profile')">
+  <span class="nav-icon">♙</span>
+  <span data-i18n="navMe">أنا</span>
+ </button>
+ <button id="nav-cart" onclick="goNav('cart')">
+  <span class="nav-icon">🛒</span>
+  <span class="cart-badge" id="cartBadge">0</span>
+  <span data-i18n="navCart">حقيبة التسوق</span>
+ </button>
+ <button id="nav-trends" onclick="goNav('trends')">
+  <span class="nav-icon">↗</span>
+  <span data-i18n="navTrends">ترندات</span>
+ </button>
+ <button id="nav-categories" onclick="goNav('categories')">
+  <span class="nav-icon">☷</span>
+  <span data-i18n="navCategories">الفئات</span>
+ </button>
+ <button id="nav-store" class="active" onclick="goNav('store')">
+  <span class="nav-icon">⌂</span>
+  <span data-i18n="navStore">متجر</span>
+ </button>
+</nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -216,33 +260,36 @@ const $=id=>document.getElementById(id);
 const T={
 ar:{
 tagline:"السوق الرقمي لشنكال",welcome:"مرحباً بكم في SHENGAL MARKET",
+navMe:"أنا",navCart:"حقيبة التسوق",navTrends:"ترندات",navCategories:"الفئات",navStore:"متجر",
 categoriesTitle:"الأقسام",searchPlaceholder:"ابحث عن منتج أو متجر...",
 all:"الكل",market:"المتاجر والمواد الغذائية",restaurant:"المطاعم",men:"ملابس رجالية",women:"ملابس نسائية",children:"ملابس أطفال",toys:"ألعاب أطفال",electronics:"الإلكترونيات",beauty:"العطور والتجميل",homeGoods:"مستلزمات المنزل",shoes:"الأحذية",building:"مواد البناء",wholesale:"الشراء بالجملة",other:"أخرى",
 registerShopTitle:"➕ تسجيل متجر أو مطعم",shopName:"اسم المتجر أو المطعم",chooseType:"اختر نوع النشاط",shopAddress:"عنوان المتجر / الحي",phone:"رقم الهاتف",registerButton:"تسجيل المتجر",shopsTitle:"🏪 المتاجر والمطاعم",
-addProductTitle:"🛍️ إضافة منتج",productName:"اسم المنتج",price:"السعر بالدينار العراقي",productShop:"اسم المتجر",imageLink:"رابط صورة المنتج (اختياري)",description:"وصف المنتج (اختياري)",addProductButton:"إضافة المنتج",productsTitle:"🛍️ المنتجات",
+addProductTitle:"🛍️ إضافة منتج",productName:"اسم المنتج",price:"السعر بالدينار العراقي",productShop:"اسم المتجر",imageLink:"رابط صورة المنتج (اختياري)",description:"وصف المنتج (اختياري)",addProductButton:"إضافة المنتج",productsTitle:"🛍️ المنتجات والترندات",
 cartTitle:"🛒 سلة التسوق",clearCart:"إفراغ السلة",checkoutTitle:"📍 بيانات العميل وموقع التوصيل",customerName:"اسم العميل",fullName:"الاسم الكامل للعميل",fullAddress:"عنوان المنزل بالتفصيل",addressHint:"المدينة، الحي، الشارع، رقم المنزل وأقرب علامة مميزة",deliveryMap:"موقع التوصيل على الخريطة",myLocation:"📍 تحديد موقعي الحالي",mapHint:"اختر موقعاً على الخريطة.",paymentMethod:"طريقة الدفع",cash:"الدفع عند استلام البضاعة",card:"Visa / Mastercard",commissionTitle:"عمولة SHENGAL MARKET",commissionText:"العمولة المخططة: 5%",commissionNotice:"سيتم تفعيل التحويل الفعلي بعد ربط بوابة الدفع.",sendOrder:"✅ تأكيد وإرسال الطلب",
 myOrders:"📦 طلباتي",sellerDashboard:"🏪 لوحة التاجر التجريبية",localNotice:"تعرض هذه اللوحة الطلبات المحفوظة على هذا الجهاز فقط. لعرض الطلبات على أجهزة أخرى، نحتاج إلى قاعدة بيانات مشتركة.",sellerSearch:"ابحث باسم المتجر",refreshOrders:"تحديث الطلبات",paymentTitle:"💳 الدفع والعمولة",paymentText:"Visa وMastercard جاهزتان لمرحلة ربط بوابة الدفع.",exampleText:"مثال: من 100,000 دينار، عمولة 5% تساوي 5,000 دينار وحصة التاجر 95,000 دينار. هذا حساب تجريبي وليس تحويلاً فعلياً.",
-emptyShops:"لا توجد متاجر مسجلة حتى الآن.",emptyProducts:"لا توجد منتجات حالياً.",emptyCart:"سلة التسوق فارغة.",total:"المجموع",addToCart:"أضف إلى السلة",quantity:"الكمية",delete:"حذف",shop:"المتجر",successShop:"تم تسجيل المتجر على هذا الجهاز.",successProduct:"تمت إضافة المنتج على هذا الجهاز.",addedCart:"تمت إضافة المنتج إلى السلة.",fillFields:"يرجى ملء جميع الحقول المطلوبة.",cartEmptyAlert:"السلة فارغة. أضف منتجاً أولاً.",cardUnavailable:"الدفع بالبطاقة غير متصل حالياً. اختر الدفع عند الاستلام.",orderSaved:"تم حفظ طلبك على هذا الجهاز. رقم الطلب: ",orderTotal:"قيمة الطلب",commission:"عمولة المنصة 5%",sellerShare:"حصة التاجر 95%",customer:"العميل",address:"العنوان",status:"الحالة",pending:"بانتظار التأكيد",accepted:"تم قبول الطلب",delivery:"قيد التوصيل",done:"مكتمل",cashLabel:"الدفع عند الاستلام",noOrders:"لا توجد طلبات حتى الآن.",orderNumber:"رقم الطلب",date:"التاريخ",viewMap:"عرض الموقع على الخريطة",accept:"قبول الطلب",sendDelivery:"إرسال للتوصيل",complete:"إكمال الطلب",mapSelected:"تم تحديد الموقع: ",locationFailed:"تعذر تحديد موقعك. اسمح بالوصول إلى الموقع أو اختره على الخريطة.",product:"المنتج"
+emptyShops:"لا توجد متاجر مسجلة حتى الآن.",emptyProducts:"لا توجد منتجات حالياً.",emptyCart:"سلة التسوق فارغة.",total:"المجموع",addToCart:"أضف إلى السلة",delete:"حذف",successShop:"تم تسجيل المتجر على هذا الجهاز.",successProduct:"تمت إضافة المنتج على هذا الجهاز.",addedCart:"تمت إضافة المنتج إلى السلة.",cartEmptyAlert:"السلة فارغة. أضف منتجاً أولاً.",cardUnavailable:"الدفع بالبطاقة غير متصل حالياً. اختر الدفع عند الاستلام.",orderSaved:"تم حفظ طلبك على هذا الجهاز. رقم الطلب: ",orderTotal:"قيمة الطلب",commission:"عمولة المنصة 5%",sellerShare:"حصة التاجر 95%",customer:"العميل",address:"العنوان",status:"الحالة",pending:"بانتظار التأكيد",accepted:"تم قبول الطلب",delivery:"قيد التوصيل",done:"مكتمل",noOrders:"لا توجد طلبات حتى الآن.",orderNumber:"رقم الطلب",date:"التاريخ",viewMap:"عرض الموقع على الخريطة",accept:"قبول الطلب",sendDelivery:"إرسال للتوصيل",complete:"إكمال الطلب",mapSelected:"تم تحديد الموقع: ",locationFailed:"تعذر تحديد موقعك. اسمح بالوصول إلى الموقع أو اختره على الخريطة."
 },
 ku:{
 tagline:"بازاڕی دیجیتاڵی شەنگال",welcome:"بەخێربێن بۆ SHENGAL MARKET",
+navMe:"من",navCart:"سەبەتەی کڕین",navTrends:"ترێندەکان",navCategories:"پۆلەکان",navStore:"فرۆشگا",
 categoriesTitle:"بەشەکان",searchPlaceholder:"بگەڕێ بۆ بەرهەم یان فرۆشگا...",
 all:"هەموو",market:"مارکێت و خۆراک",restaurant:"چێشتخانەکان",men:"جلوبەرگی پیاوان",women:"جلوبەرگی ژنان",children:"جلوبەرگی منداڵان",toys:"یاری و ئەلعابی منداڵان",electronics:"ئەلیکترۆنیات",beauty:"بۆن و جوانکاری",homeGoods:"کەلوپەلی ماڵ",shoes:"پێڵاو",building:"کەرەستەی بیناسازی",wholesale:"کڕینی کۆ",other:"هی تر",
 registerShopTitle:"➕ تۆمارکردنی فرۆشگا و ڕێستۆران",shopName:"ناوی فرۆشگا یان ڕێستۆران",chooseType:"جۆری کار هەڵبژێرە",shopAddress:"ناونیشانی فرۆشگا / گەڕەک",phone:"ژمارەی مۆبایل",registerButton:"تۆمارکردنی فرۆشگا",shopsTitle:"🏪 فرۆشگا و ڕێستۆرانەکان",
-addProductTitle:"🛍️ زیادکردنی بەرهەم",productName:"ناوی بەرهەم",price:"نرخ بە دیناری عێراقی",productShop:"ناوی فرۆشگا",imageLink:"لینکی وێنەی بەرهەم (ئارەزوومەندانە)",description:"وەسفی بەرهەم (ئارەزوومەندانە)",addProductButton:"زیادکردنی بەرهەم",productsTitle:"🛍️ بەرهەمەکان",
+addProductTitle:"🛍️ زیادکردنی بەرهەم",productName:"ناوی بەرهەم",price:"نرخ بە دیناری عێراقی",productShop:"ناوی فرۆشگا",imageLink:"لینکی وێنەی بەرهەم (ئارەزوومەندانە)",description:"وەسفی بەرهەم (ئارەزوومەندانە)",addProductButton:"زیادکردنی بەرهەم",productsTitle:"🛍️ بەرهەمەکان و ترێندەکان",
 cartTitle:"🛒 سەبەتەی کڕین",clearCart:"بەتاڵکردنی سەبەتە",checkoutTitle:"📍 زانیاری کڕیار و شوێنی گەیاندن",customerName:"ناوی کڕیار",fullName:"ناوی تەواوی کڕیار",fullAddress:"ناونیشانی تەواوی ماڵ",addressHint:"شار، گەڕەک، شەقام، ژمارەی خانوو و نیشانەی نزیک",deliveryMap:"شوێنی گەیاندن لەسەر نەخشە",myLocation:"📍 شوێنی ئێستام دیاری بکە",mapHint:"شوێنێک لەسەر نەخشە هەڵبژێرە.",paymentMethod:"شێوازی پارەدان",cash:"پارەدان لە کاتی وەرگرتنی کاڵا",card:"Visa / Mastercard",commissionTitle:"کۆمیسیۆنی SHENGAL MARKET",commissionText:"کۆمیسیۆنی پلاندانراو: 5%",commissionNotice:"گواستنەوەی ڕاستەقینە دوای پەیوەستکردنی بوابەی پارەدان چالاک دەبێت.",sendOrder:"✅ پشتڕاستکردنەوە و ناردنی داواکاری",
 myOrders:"📦 داواکارییەکانم",sellerDashboard:"🏪 داشبۆردی تاقیکردنەوەی فرۆشیار",localNotice:"ئەم داشبۆردە تەنها داواکارییە هەڵگیراوەکانی ئەم ئامێرە پیشان دەدات. بۆ بینینی داواکاری لە ئامێری تر، پێویستە بنکەدراوەی هاوبەش هەبێت.",sellerSearch:"گەڕان بە ناوی فرۆشگا",refreshOrders:"نوێکردنەوەی داواکارییەکان",paymentTitle:"💳 پارەدان و کۆمیسیۆن",paymentText:"Visa و Mastercard بۆ قۆناغی پەیوەستکردنی بوابەی پارەدان ئامادەن.",exampleText:"نموونە: لە 100,000 دینار، کۆمیسیۆنی 5% دەبێتە 5,000 دینار و بەشی فرۆشیار 95,000 دینارە. ئەمە حیسابی نموونەییە، نەک گواستنەوەی ڕاستەقینە.",
-emptyShops:"هێشتا هیچ فرۆشگایەک تۆمار نەکراوە.",emptyProducts:"ئێستا هیچ بەرهەمێک نییە.",emptyCart:"سەبەتەکە بەتاڵە.",total:"کۆی گشتی",addToCart:"زیادکردن بۆ سەبەتە",quantity:"ژمارە",delete:"سڕینەوە",shop:"فرۆشگا",successShop:"فرۆشگاکە لەسەر ئەم ئامێرە تۆمار کرا.",successProduct:"بەرهەمەکە لەسەر ئەم ئامێرە زیاد کرا.",addedCart:"بەرهەمەکە خرایە ناو سەبەتە.",fillFields:"تکایە هەموو خانە پێویستەکان پڕ بکەرەوە.",cartEmptyAlert:"سەبەتەکە بەتاڵە. سەرەتا بەرهەم زیاد بکە.",cardUnavailable:"پارەدان بە کارت هێشتا پەیوەست نەکراوە. پارەدان لە کاتی وەرگرتن هەڵبژێرە.",orderSaved:"داواکارییەکەت لەم ئامێرە هەڵگیرا. ژمارەی داواکاری: ",orderTotal:"نرخی داواکاری",commission:"کۆمیسیۆنی پلاتفۆرم 5%",sellerShare:"بەشی فرۆشیار 95%",customer:"کڕیار",address:"ناونیشان",status:"دۆخ",pending:"چاوەڕوانی پشتڕاستکردنەوە",accepted:"داواکاری قبوڵ کرا",delivery:"لە ڕێگای گەیاندندایە",done:"تەواو بوو",cashLabel:"پارەدان لە کاتی وەرگرتن",noOrders:"تا ئێستا هیچ داواکارییەک نییە.",orderNumber:"ژمارەی داواکاری",date:"بەروار",viewMap:"بینینی شوێن لەسەر نەخشە",accept:"قبوڵکردنی داواکاری",sendDelivery:"ناردن بۆ گەیاندن",complete:"تەواوکردنی داواکاری",mapSelected:"شوێن دیاری کرا: ",locationFailed:"نەتوانرا شوێنەکەت دیاری بکرێت. ڕێگە بە Location بدە یان لەسەر نەخشە شوێنەکە هەڵبژێرە.",product:"بەرهەم"
+emptyShops:"هێشتا هیچ فرۆشگایەک تۆمار نەکراوە.",emptyProducts:"ئێستا هیچ بەرهەمێک نییە.",emptyCart:"سەبەتەکە بەتاڵە.",total:"کۆی گشتی",addToCart:"زیادکردن بۆ سەبەتە",delete:"سڕینەوە",successShop:"فرۆشگاکە لەسەر ئەم ئامێرە تۆمار کرا.",successProduct:"بەرهەمەکە لەسەر ئەم ئامێرە زیاد کرا.",addedCart:"بەرهەمەکە خرایە ناو سەبەتە.",cartEmptyAlert:"سەبەتەکە بەتاڵە. سەرەتا بەرهەم زیاد بکە.",cardUnavailable:"پارەدان بە کارت هێشتا پەیوەست نەکراوە. پارەدان لە کاتی وەرگرتن هەڵبژێرە.",orderSaved:"داواکارییەکەت لەم ئامێرە هەڵگیرا. ژمارەی داواکاری: ",orderTotal:"نرخی داواکاری",commission:"کۆمیسیۆنی پلاتفۆرم 5%",sellerShare:"بەشی فرۆشیار 95%",customer:"کڕیار",address:"ناونیشان",status:"دۆخ",pending:"چاوەڕوانی پشتڕاستکردنەوە",accepted:"داواکاری قبوڵ کرا",delivery:"لە ڕێگای گەیاندندایە",done:"تەواو بوو",noOrders:"تا ئێستا هیچ داواکارییەک نییە.",orderNumber:"ژمارەی داواکاری",date:"بەروار",viewMap:"بینینی شوێن لەسەر نەخشە",accept:"قبوڵکردنی داواکاری",sendDelivery:"ناردن بۆ گەیاندن",complete:"تەواوکردنی داواکاری",mapSelected:"شوێن دیاری کرا: ",locationFailed:"نەتوانرا شوێنەکەت دیاری بکرێت. ڕێگە بە Location بدە یان لەسەر نەخشە شوێنەکە هەڵبژێرە."
 },
 en:{
 tagline:"Shengal Digital Marketplace",welcome:"Welcome to SHENGAL MARKET",
+navMe:"Me",navCart:"Shopping Bag",navTrends:"Trending",navCategories:"Categories",navStore:"Store",
 categoriesTitle:"Categories",searchPlaceholder:"Search for a product or shop...",
 all:"All",market:"Markets and Groceries",restaurant:"Restaurants",men:"Men's Clothing",women:"Women's Clothing",children:"Children's Clothing",toys:"Children's Toys",electronics:"Electronics",beauty:"Perfumes and Beauty",homeGoods:"Home Supplies",shoes:"Shoes",building:"Building Materials",wholesale:"Wholesale",other:"Other",
 registerShopTitle:"➕ Register a Shop or Restaurant",shopName:"Shop or Restaurant Name",chooseType:"Choose business type",shopAddress:"Shop Address / Neighborhood",phone:"Phone Number",registerButton:"Register Shop",shopsTitle:"🏪 Shops and Restaurants",
-addProductTitle:"🛍️ Add Product",productName:"Product Name",price:"Price in Iraqi Dinar",productShop:"Shop Name",imageLink:"Product Image URL (optional)",description:"Product Description (optional)",addProductButton:"Add Product",productsTitle:"🛍️ Products",
+addProductTitle:"🛍️ Add Product",productName:"Product Name",price:"Price in Iraqi Dinar",productShop:"Shop Name",imageLink:"Product Image URL (optional)",description:"Product Description (optional)",addProductButton:"Add Product",productsTitle:"🛍️ Products and Trends",
 cartTitle:"🛒 Shopping Cart",clearCart:"Clear Cart",checkoutTitle:"📍 Customer Details and Delivery Location",customerName:"Customer Name",fullName:"Customer Full Name",fullAddress:"Full Home Address",addressHint:"City, neighborhood, street, house number and nearby landmark",deliveryMap:"Delivery Location on Map",myLocation:"📍 Use My Current Location",mapHint:"Select a location on the map.",paymentMethod:"Payment Method",cash:"Cash on Delivery",card:"Visa / Mastercard",commissionTitle:"SHENGAL MARKET Commission",commissionText:"Planned commission: 5%",commissionNotice:"Actual transfers will be enabled after connecting a payment gateway.",sendOrder:"✅ Confirm and Send Order",
 myOrders:"📦 My Orders",sellerDashboard:"🏪 Seller Demo Dashboard",localNotice:"This dashboard shows orders saved on this device only. A shared database is needed to show orders on other devices.",sellerSearch:"Search by shop name",refreshOrders:"Refresh Orders",paymentTitle:"💳 Payment and Commission",paymentText:"Visa and Mastercard are ready for the payment gateway integration stage.",exampleText:"Example: On 100,000 IQD, a 5% commission is 5,000 IQD and the seller's share is 95,000 IQD. This is a calculation example, not an actual transfer.",
-emptyShops:"No shops registered yet.",emptyProducts:"No products available yet.",emptyCart:"Your cart is empty.",total:"Total",addToCart:"Add to Cart",quantity:"Quantity",delete:"Remove",shop:"Shop",successShop:"Shop registered on this device.",successProduct:"Product added on this device.",addedCart:"Product added to cart.",fillFields:"Please complete all required fields.",cartEmptyAlert:"Your cart is empty. Add a product first.",cardUnavailable:"Card payment is not connected yet. Please choose cash on delivery.",orderSaved:"Your order was saved on this device. Order number: ",orderTotal:"Order Total",commission:"Platform Commission 5%",sellerShare:"Seller Share 95%",customer:"Customer",address:"Address",status:"Status",pending:"Awaiting confirmation",accepted:"Order accepted",delivery:"Out for delivery",done:"Completed",cashLabel:"Cash on Delivery",noOrders:"No orders yet.",orderNumber:"Order Number",date:"Date",viewMap:"View location on map",accept:"Accept Order",sendDelivery:"Send for Delivery",complete:"Complete Order",mapSelected:"Location selected: ",locationFailed:"Unable to determine your location. Allow location access or select it on the map.",product:"Product"
+emptyShops:"No shops registered yet.",emptyProducts:"No products available yet.",emptyCart:"Your cart is empty.",total:"Total",addToCart:"Add to Cart",delete:"Remove",successShop:"Shop registered on this device.",successProduct:"Product added on this device.",addedCart:"Product added to cart.",cartEmptyAlert:"Your cart is empty. Add a product first.",cardUnavailable:"Card payment is not connected yet. Please choose cash on delivery.",orderSaved:"Your order was saved on this device. Order number: ",orderTotal:"Order Total",commission:"Platform Commission 5%",sellerShare:"Seller Share 95%",customer:"Customer",address:"Address",status:"Status",pending:"Awaiting confirmation",accepted:"Order accepted",delivery:"Out for delivery",done:"Completed",noOrders:"No orders yet.",orderNumber:"Order Number",date:"Date",viewMap:"View location on map",accept:"Accept Order",sendDelivery:"Send for Delivery",complete:"Complete Order",mapSelected:"Location selected: ",locationFailed:"Unable to determine your location. Allow location access or select it on the map."
 }
 };
 
@@ -254,7 +301,7 @@ function t(key){return T[lang][key]||T.ar[key]||key}
 function getData(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}}
 function saveData(key,data){localStorage.setItem(key,JSON.stringify(data))}
 function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function money(n){return Number(n||0).toLocaleString(lang==="en"?"en-US":"en-US")+" IQD"}
+function money(n){return Number(n||0).toLocaleString("en-US")+" IQD"}
 function categoryName(c){return t(c)||c}
 
 function applyLanguage(){
@@ -262,14 +309,14 @@ function applyLanguage(){
  document.documentElement.dir=lang==="en"?"ltr":"rtl";
  $("lang").value=lang;
  document.querySelectorAll("[data-i18n]").forEach(el=>{
-  const k=el.dataset.i18n;
-  if(T[lang][k])el.textContent=t(k);
+  el.textContent=t(el.dataset.i18n);
  });
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
   el.placeholder=t(el.dataset.i18nPlaceholder);
  });
  renderAll();
 }
+
 $("lang").addEventListener("change",()=>{
  lang=$("lang").value;
  localStorage.setItem("shengalLang",lang);
@@ -281,8 +328,14 @@ function filterCategory(cat){
  document.querySelectorAll(".item").forEach(el=>el.classList.toggle("active",el.dataset.cat===cat));
  renderProducts();
 }
+
 function renderAll(){
- showShops();showProducts();showCart();showCustomerOrders();showSellerOrders();
+ showShops();
+ renderProducts();
+ showCart();
+ showCustomerOrders();
+ showSellerOrders();
+ updateCartBadge();
 }
 
 function showShops(){
@@ -291,11 +344,12 @@ function showShops(){
  <div class="entry">
  <h3>${safe(s.name)}</h3>
  <p>${safe(s.typeName||categoryName(s.type))}</p>
- <p>📍 ${safe(s.address)}</p><p>📞 ${safe(s.phone)}</p>
+ <p>📍 ${safe(s.address)}</p>
+ <p>📞 ${safe(s.phone)}</p>
  </div>`).join(""):`<p>${t("emptyShops")}</p>`;
 }
 
-function showProducts(){
+function renderProducts(){
  const products=getData("shengalProducts");
  const q=$("search").value.trim().toLowerCase();
  const filtered=products.filter(p=>{
@@ -318,14 +372,15 @@ $("shopForm").addEventListener("submit",e=>{
  const shops=getData("shengalShops");
  const type=$("shopType").value;
  shops.push({
- id:Date.now().toString(),
- name:$("shopName").value.trim(),
- type,typeName:t(type),
- address:$("shopAddress").value.trim(),
- phone:$("shopPhone").value.trim()
+  id:Date.now().toString(),
+  name:$("shopName").value.trim(),
+  type,typeName:t(type),
+  address:$("shopAddress").value.trim(),
+  phone:$("shopPhone").value.trim()
  });
  saveData("shengalShops",shops);
- e.target.reset();showShops();
+ e.target.reset();
+ showShops();
  $("shopMessage").textContent=t("successShop");
 });
 
@@ -333,35 +388,48 @@ $("productForm").addEventListener("submit",e=>{
  e.preventDefault();
  const products=getData("shengalProducts");
  products.push({
- id:Date.now().toString(),
- name:$("productName").value.trim(),
- price:Number($("productPrice").value),
- shop:$("productShop").value.trim(),
- category:$("productCategory").value,
- image:$("productImage").value.trim(),
- description:$("productDescription").value.trim()
+  id:Date.now().toString(),
+  name:$("productName").value.trim(),
+  price:Number($("productPrice").value),
+  shop:$("productShop").value.trim(),
+  category:$("productCategory").value,
+  image:$("productImage").value.trim(),
+  description:$("productDescription").value.trim()
  });
  saveData("shengalProducts",products);
- e.target.reset();showProducts();
+ e.target.reset();
+ renderProducts();
  $("productMessage").textContent=t("successProduct");
 });
 
 function getCart(){return getData("shengalCart")}
+
+function updateCartBadge(){
+ const count=getCart().reduce((sum,item)=>sum+Number(item.qty||1),0);
+ $("cartBadge").textContent=count;
+}
+
 function addToCart(index){
  const p=getData("shengalProducts")[index];
  if(!p)return;
  const cart=getCart();
- const item=cart.find(x=>x.id&&x.id===p.id || x.name===p.name&&x.shop===p.shop&&Number(x.price)===Number(p.price));
+ const item=cart.find(x=>(x.id&&x.id===p.id)||(
+  x.name===p.name&&x.shop===p.shop&&Number(x.price)===Number(p.price)
+ ));
  if(item)item.qty=Number(item.qty||1)+1;
  else cart.push({...p,qty:1});
- saveData("shengalCart",cart);showCart();
+ saveData("shengalCart",cart);
+ showCart();
  alert(t("addedCart"));
 }
+
 function showCart(){
  const cart=getCart();
+ updateCartBadge();
  if(!cart.length){
   $("cartList").innerHTML=`<p>${t("emptyCart")}</p>`;
-  $("cartTotal").textContent=t("total")+": 0 IQD";return;
+  $("cartTotal").textContent=t("total")+": 0 IQD";
+  return;
  }
  let total=0;
  $("cartList").innerHTML=cart.map((p,i)=>{
@@ -376,19 +444,29 @@ function showCart(){
  }).join("");
  $("cartTotal").textContent=t("total")+": "+money(total);
 }
+
 function changeCart(i,n){
- const cart=getCart();if(!cart[i])return;
+ const cart=getCart();
+ if(!cart[i])return;
  cart[i].qty=Number(cart[i].qty||1)+n;
  if(cart[i].qty<=0)cart.splice(i,1);
- saveData("shengalCart",cart);showCart();
+ saveData("shengalCart",cart);
+ showCart();
 }
-function removeCart(i){const c=getCart();c.splice(i,1);saveData("shengalCart",c);showCart()}
-function clearCart(){saveData("shengalCart",[]);showCart()}
+function removeCart(i){
+ const c=getCart();c.splice(i,1);saveData("shengalCart",c);showCart();
+}
+function clearCart(){
+ saveData("shengalCart",[]);
+ showCart();
+}
 
 function initMap(){
  if(map||!window.L)return;
  map=L.map("map").setView([36.32,41.8765],13);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors"}).addTo(map);
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:"© OpenStreetMap contributors"
+ }).addTo(map);
  map.on("click",e=>setLocation(e.latlng.lat,e.latlng.lng));
  setTimeout(()=>map.invalidateSize(),400);
 }
@@ -403,16 +481,18 @@ function getMyLocation(){
  navigator.geolocation.getCurrentPosition(pos=>{
   const lat=pos.coords.latitude,lng=pos.coords.longitude;
   if(!map)initMap();
-  setLocation(lat,lng);map.setView([lat,lng],16);
+  setLocation(lat,lng);
+  map.setView([lat,lng],16);
  },()=>alert(t("locationFailed")),{enableHighAccuracy:true,timeout:15000});
 }
 
 function statusText(status){
- if(status==="تم قبول الطلب"||status==="داواکاری قبوڵ کرا"||status==="Order accepted")return t("accepted");
- if(status==="قيد التوصيل"||status==="لە ڕێگای گەیاندندایە"||status==="Out for delivery")return t("delivery");
- if(status==="مكتمل"||status==="تەواو بوو"||status==="Completed")return t("done");
+ if(status==="accepted")return t("accepted");
+ if(status==="delivery")return t("delivery");
+ if(status==="done")return t("done");
  return t("pending");
 }
+
 function showCustomerOrders(){
  const orders=getData("shengalOrders");
  $("customerOrders").innerHTML=orders.length?orders.slice().reverse().map(o=>`
@@ -421,6 +501,7 @@ function showCustomerOrders(){
  <p>${t("status")}: ${statusText(o.status)}</p>
  <p>${t("date")}: ${safe(o.date)}</p></div>`).join(""):`<p>${t("noOrders")}</p>`;
 }
+
 function showSellerOrders(){
  const orders=getData("shengalOrders");
  const filter=$("sellerFilter").value.trim().toLowerCase();
@@ -442,11 +523,15 @@ function showSellerOrders(){
  <button class="danger" onclick="updateOrder('${safe(o.id)}','done')">${t("complete")}</button>
  </div>`).join(""):`<p>${t("noOrders")}</p>`;
 }
+
 function updateOrder(id,newStatus){
  const orders=getData("shengalOrders");
- const order=orders.find(o=>String(o.id)===String(id));if(!order)return;
- order.status=newStatus;saveData("shengalOrders",orders);
- showSellerOrders();showCustomerOrders();
+ const order=orders.find(o=>String(o.id)===String(id));
+ if(!order)return;
+ order.status=newStatus;
+ saveData("shengalOrders",orders);
+ showSellerOrders();
+ showCustomerOrders();
 }
 
 $("orderForm").addEventListener("submit",e=>{
@@ -480,7 +565,9 @@ $("orderForm").addEventListener("submit",e=>{
  orders.push(order);
  saveData("shengalOrders",orders);
  saveData("shengalCart",[]);
- showCart();showCustomerOrders();showSellerOrders();
+ showCart();
+ showCustomerOrders();
+ showSellerOrders();
  $("orderMessage").textContent=t("orderSaved")+order.id;
  e.target.reset();
  selectedLat=null;selectedLng=null;
@@ -488,8 +575,28 @@ $("orderForm").addEventListener("submit",e=>{
  $("locationText").textContent=t("mapHint");
 });
 
-$("search").addEventListener("input",showProducts);
+$("search").addEventListener("input",renderProducts);
 $("sellerFilter").addEventListener("input",showSellerOrders);
+
+/* Bottom navigation actions */
+function goNav(page){
+ const targets={
+  profile:"profileSection",
+  cart:"cartSection",
+  trends:"productsSection",
+  categories:"categories",
+  store:"shopsSection"
+ };
+ document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+ const active=$("nav-"+page);
+ if(active)active.classList.add("active");
+ const target=$(targets[page]);
+ if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+ if(page==="cart")showCart();
+ if(page==="store")showShops();
+ if(page==="trends")renderProducts();
+ if(page==="profile"&&map)setTimeout(()=>map.invalidateSize(),350);
+}
 
 applyLanguage();
 initMap();
@@ -502,5 +609,3 @@ if("serviceWorker" in navigator){
 </script>
 </body>
 </html>
-
-
